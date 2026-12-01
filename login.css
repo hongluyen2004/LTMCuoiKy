@@ -1,0 +1,268 @@
+/* ==========================================================================
+   FILE: login.css
+   MỤC ĐÍCH: Định dạng giao diện trang Đăng nhập / Đăng ký (login.html),
+            giữ nguyên các tên class tiếng Việt mà bạn đã xây dựng ban đầu.
+   ========================================================================== */
+
+* {
+    margin: 0px;
+    padding: 0px;
+    font-family: Arial, Tahoma, sans-serif;
+    /* [KIẾN THỨC MỞ RỘNG] box-sizing: border-box giữ kích thước phần tử ổn định khi thêm padding/border */
+    box-sizing: border-box;
+}
+
+body {
+    /* Màu #293A28 khớp với tông màu nền tối của ảnh bg.png và logo */
+    background-color: #293A28;
+    min-height: 100vh;
+    /* [KIẾN THỨC MỞ RỘNG] Flexbox dùng để chia trang thành 2 nửa trái/phải */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* Ảnh nền trang trí các mảnh ghép ở góc trên trái (Slide CSS trang 39, 40) */
+.bg-img {
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    width: 100%;
+    height: 100%;
+    /* [KIẾN THỨC MỞ RỘNG] pointer-events: none để chuột bấm xuyên qua lớp ảnh nền xuống form */
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+}
+
+.bg-img img {
+    width: 100%;
+    height: 100%;
+    /* [KIẾN THỨC MỞ RỘNG] object-fit: cover giúp ảnh phủ kín khung mà không méo hình */
+    object-fit: cover;
+    display: block;
+}
+
+/* Khối bao toàn bộ nội dung trang đăng nhập */
+.login-container {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    position: relative;
+    z-index: 2;
+}
+
+/* Liên kết quay về Trang chủ */
+.back-home {
+    position: absolute;
+    top: 28px;
+    left: 40px;
+    color: #ffffff;
+    background-color: rgba(41, 58, 40, 0.7);
+    padding: 6px 14px;
+    border-radius: 20px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 16px;
+    z-index: 5;
+}
+
+.back-home:hover {
+    background-color: #293A28;
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+/* Nửa bên trái: Tiêu đề và khẩu hiệu The forum (chiếm 2/3 chiều rộng còn lại) */
+.title {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 60px 60px 90px 60px;
+    color: #ffffff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+    z-index: 3;
+}
+
+.title-the-forum {
+    font-size: 80px;
+    font-weight: bold;
+    line-height: 1.2;
+    margin-bottom: 14px;
+}
+
+.title-dec {
+    font-size: 24px;
+    font-weight: normal;
+    color: #d1dfc7;
+    max-width: 600px;
+}
+
+/* Bên phải: Cột chứa form đăng nhập chiếm 1/3 chiều rộng và 100% chiều cao */
+.khoi-dang-nhap {
+    width: 33.333%;
+    min-width: 340px;
+    min-height: 100vh;
+    align-self: stretch;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(115, 184, 52, 0.94);
+    border-radius: 0px;
+    margin: 0px;
+    padding: 40px 36px;
+    box-shadow: -6px 0 24px rgba(0, 0, 0, 0.25);
+}
+
+.form-dang-nhap {
+    width: 100%;
+    max-width: 440px;
+    color: #243825;
+}
+
+.form-head {
+    font-size: 38px;
+    font-weight: bold;
+    color: #243825;
+    margin-bottom: 26px;
+    text-transform: uppercase;
+    text-align: left;
+}
+
+.form-input {
+    margin-bottom: 22px;
+    text-align: left;
+}
+
+.input-label {
+    display: block;
+    font-size: 18px;
+    color: #243825;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+/* Ô nhập chỉ có đường gạch dưới giống thiết kế mẫu */
+.input-line {
+    width: 100%;
+    background-color: transparent;
+    border: none;
+    border-bottom: 2px solid #243825;
+    padding: 8px 4px;
+    font-size: 18px;
+    color: #1a2a1b;
+    outline: none;
+}
+
+.input-line:focus {
+    border-bottom-color: #ffffff;
+}
+
+/* Hai nút Đăng nhập và Đăng ký */
+.btn {
+    display: flex;
+    gap: 16px;
+    margin-top: 30px;
+}
+
+.btn-dang-nhap,
+.btn-dang-ky {
+    flex: 1;
+    background-color: #4a7536;
+    color: #ffffff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.btn-dang-nhap:hover,
+.btn-dang-ky:hover {
+    background-color: #3b5f2a;
+}
+
+/* Khung hiển thị thông báo lỗi hoặc thành công */
+.alert-msg {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 18px;
+    display: none;
+    font-weight: bold;
+}
+
+.alert-msg.error {
+    display: block;
+    background-color: #ffe3e3;
+    color: #cf222e;
+    border: 1px solid #ffb8b8;
+}
+
+.alert-msg.success {
+    display: block;
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+/* Khu vực nút điền nhanh tài khoản mẫu để thuận tiện kiểm thử / thuyết trình */
+.demo-accounts {
+    margin-top: 24px;
+    padding-top: 14px;
+    border-top: 1px dashed rgba(36, 56, 37, 0.35);
+    font-size: 13px;
+    color: #1e3822;
+}
+
+.demo-btn-chip {
+    background-color: rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(36, 56, 37, 0.35);
+    border-radius: 14px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: bold;
+    color: #1e3822;
+    cursor: pointer;
+    margin-top: 6px;
+    margin-right: 6px;
+}
+
+.demo-btn-chip:hover {
+    background-color: rgba(255, 255, 255, 0.8);
+}
+
+/* [KIẾN THỨC MỞ RỘNG] @media query thu gọn bố cục khi mở trên màn hình nhỏ */
+@media (max-width: 860px) {
+    .login-container {
+        flex-direction: column;
+    }
+
+    .title {
+        padding: 70px 24px 30px 24px;
+    }
+
+    .title-the-forum {
+        font-size: 48px;
+    }
+
+    .title-dec {
+        font-size: 18px;
+    }
+
+    .khoi-dang-nhap {
+        width: 100%;
+        min-width: 0px;
+        min-height: auto;
+        border-radius: 20px 20px 0px 0px;
+        margin: 0px;
+        padding: 32px 24px;
+    }
+}
+

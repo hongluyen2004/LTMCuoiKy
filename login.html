@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The forum - Đăng nhập &amp; Đăng ký</title>
+    <!-- Liên kết file CSS riêng cho trang đăng nhập (External Style) -->
+    <link rel="stylesheet" href="login.css">
+</head>
+
+<body>
+
+    <!-- ẢNH NỀN TRANG ĐĂNG NHẬP -->
+    <div class="bg-img">
+        <img src="img/loginbackground.jpg" alt="Hình nền trang đăng nhập THE FORUM">
+    </div>
+
+    <div class="login-container">
+        <!-- LIÊN KẾT QUAY VỀ TRANG CHỦ -->
+        <a href="index.html" class="back-home">&larr; Trang chủ</a>
+
+        <!-- CỘT TRÁI: TÊN DIỄN ĐÀN & KHẨU HIỆU -->
+        <div class="title">
+            <h1 class="title-the-forum">The forum</h1>
+            <p class="title-dec">Diễn đàn thảo luận phần mềm và công nghệ số</p>
+        </div>
+
+        <!-- CỘT PHẢI: KHỐI FORM ĐĂNG NHẬP / ĐĂNG KÝ -->
+        <div class="khoi-dang-nhap">
+            <div class="form-dang-nhap">
+                <h2 id="formHeading" class="form-head">ĐĂNG NHẬP</h2>
+
+                <!-- Hộp thông báo lỗi / thành công -->
+                <div id="alertBox" class="alert-msg"></div>
+
+                <!-- Biểu mẫu kiểm tra dữ liệu bằng DOM onsubmit (Slide JS trang 77) -->
+                <form id="form" onsubmit="return xuLyForm();">
+                    <!-- Tên đăng nhập -->
+                    <div class="form-input">
+                        <label class="input-label" for="usernameInput">Tên đăng nhập</label>
+                        <input type="text" id="usernameInput" class="input-line" placeholder="Nhập tên đăng nhập">
+                    </div>
+
+                    <!-- Họ và tên (ẩn khi đăng nhập, chỉ hiện khi chuyển sang chế độ Đăng ký) -->
+                    <div class="form-input" id="fullNameGroup" style="display: none;">
+                        <label class="input-label" for="fullNameInput">Họ và tên</label>
+                        <input type="text" id="fullNameInput" class="input-line" placeholder="Nhập họ và tên hiển thị">
+                    </div>
+
+                    <!-- Mật khẩu -->
+                    <div class="form-input">
+                        <label class="input-label" for="passwordInput">Mật khẩu</label>
+                        <input type="password" id="passwordInput" class="input-line" placeholder="Nhập mật khẩu">
+                    </div>
+
+                    <!-- Nhập lại mật khẩu (chỉ hiện khi Đăng ký để xác thực giống Slide JS trang 77) -->
+                    <div class="form-input" id="confirmPasswordGroup" style="display: none;">
+                        <label class="input-label" for="confirmPasswordInput">Nhập lại mật khẩu</label>
+                        <input type="password" id="confirmPasswordInput" class="input-line" placeholder="Nhập lại mật khẩu">
+                    </div>
+
+                    <!-- Hai nút bấm: nút Submit và nút chuyển đổi chế độ -->
+                    <div class="btn">
+                        <button type="submit" id="btnDangNhap" class="btn-dang-nhap">Đăng nhập</button>
+                        <button type="button" id="btnDangKy" class="btn-dang-ky" onclick="chuyenCheDo()">Đăng ký</button>
+                    </div>
+                </form>
+
+                <!-- Gợi ý tài khoản mẫu để kiểm thử nhanh khi trình bày -->
+                <div class="demo-accounts">
+                    <span>Tài khoản thử nghiệm:</span><br>
+                    <button type="button" class="demo-btn-chip" onclick="dienTaiKhoanMau('luyen', '123')">luyen / 123 (Thành viên)</button>
+                    <button type="button" class="demo-btn-chip" onclick="dienTaiKhoanMau('winter', '123')">winter / 123 (Thành viên)</button>
+                    <button type="button" class="demo-btn-chip" onclick="dienTaiKhoanMau('hien', '123')">hien / 123 (Thành viên)</button>
+                    <button type="button" class="demo-btn-chip" onclick="dienTaiKhoanMau('mod', '123')">mod / 123 (Kiểm duyệt)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mã JavaScript viết trực tiếp trong file HTML (Internal JS - Slide JS trang 6) -->
+    <script type="text/javascript">
+        /* ==================================================================
+           PHẦN 1: QUẢN LÝ DỮ LIỆU TÀI KHOẢN BẰNG LOCALSTORAGE (INTERNAL JS)
+           ================================================================== */
+        // Khai báo hằng số tên khóa (key) lưu trong LocalStorage (Slide JS trang 11, 26)
+        const STORAGE_KEY_POSTS = "the_forum_posts";
+        const STORAGE_KEY_USERS = "the_forum_users";
+        const STORAGE_KEY_CURRENT_USER = "the_forum_current_user";
+        const STORAGE_KEY_REPORTS = "the_forum_reports";
+
+        // Kiểm tra trình duyệt có hỗ trợ LocalStorage hay không (Slide JS trang 83)
+        function kiemTraLocalStorage() {
+            if (typeof(Storage) !== "undefined") {
+                return true;
+            } else {
+                alert("Trình duyệt của bạn không hỗ trợ LocalStorage!");
+                return false;
+            }
+        }
+
+        // Khởi tạo dữ liệu mẫu gồm thành viên, kiểm duyệt viên, bài viết 3 phạm vi và báo cáo
+        function khoiTaoDuLieuMau() {
+            if (!kiemTraLocalStorage()) {
+                return;
+            }
+
+            var danhSachTaiKhoanMau = [
+                {
+                    username: "luyen",
+                    password: "123",
+                    fullName: "Phan Hong Luyen",
+                    role: "member",
+                    email: "luyen@hnue.edu.vn",
+                    bio: "Sinh viên CNTT - Yêu thích lập trình Web và Mạng máy tính",
+                    friends: ["hien"],
+                    friendRequests: ["winter"],
+                    savedPostIds: ["post_2"]
+                },
+                {
+                    username: "winter",
+                    password: "123",
+                    fullName: "Người tình mùa đông",
+                    role: "member",
+                    email: "winter@hnue.edu.vn",
+                    bio: "Thành viên tích cực hỏi đáp lập trình",
+                    friends: [],
+                    friendRequests: [],
+                    savedPostIds: []
+                },
+                {
+                    username: "hien",
+                    password: "123",
+                    fullName: "Hiền và nhiều tài",
+                    role: "member",
+                    email: "hien@hnue.edu.vn",
+                    bio: "Chia sẻ tài liệu học tập môn Lập trình mạng",
+                    friends: ["luyen"],
+                    friendRequests: [],
+                    savedPostIds: ["post_1"]
+                },
+                {
+                    username: "mod",
+                    password: "123",
+                    fullName: "Nguyễn Kiểm Duyệt",
+                    role: "moderator",
+                    email: "mod@hnue.edu.vn",
+                    bio: "Người kiểm duyệt nội dung diễn đàn THE FORUM",
+                    friends: ["luyen"],
+                    friendRequests: [],
+                    savedPostIds: []
+                }
+            ];
+
+            if (!localStorage.getItem(STORAGE_KEY_USERS)) {
+                // [KIẾN THỨC MỞ RỘNG] JSON.stringify() chuyển mảng/object thành chuỗi văn bản,
+                // vì theo Slide JS trang 81 LocalStorage chỉ lưu được dữ liệu dạng String.
+                localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(danhSachTaiKhoanMau));
+            } else {
+                // Bổ sung thuộc tính mới nếu LocalStorage đang chứa dữ liệu phiên bản cũ
+                var users = JSON.parse(localStorage.getItem(STORAGE_KEY_USERS));
+                var coMod = false;
+                for (var i = 0; i < users.length; i++) {
+                    if (!users[i].role) users[i].role = "member";
+                    if (!users[i].email) users[i].email = users[i].username + "@hnue.edu.vn";
+                    if (!users[i].bio) users[i].bio = "Thành viên diễn đàn THE FORUM";
+                    if (!users[i].friends) users[i].friends = [];
+                    if (!users[i].friendRequests) users[i].friendRequests = [];
+                    if (!users[i].savedPostIds) users[i].savedPostIds = [];
+                    if (users[i].username === "mod") coMod = true;
+                }
+                if (!coMod) {
+                    users.push(danhSachTaiKhoanMau[3]);
+                }
+                localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users));
+            }
+
+            if (!localStorage.getItem(STORAGE_KEY_POSTS)) {
+                var danhSachBaiVietMau = [
+                    {
+                        id: "post_1",
+                        authorUsername: "winter",
+                        authorName: "Người tình mùa đông",
+                        timeAgo: "5 giờ trước",
+                        createdAt: 1001,
+                        privacy: "public",
+                        topic: "JavaScript",
+                        content: "Mọi người cho em hỏi lỗi này sửa sao ạ!!",
+                        isCodeSnippet: true,
+                        image: "",
+                        videoUrl: "",
+                        files: [],
+                        fileUrl: "",
+                        likes: 1,
+                        dislikes: 50,
+                        moderationStatus: "approved",
+                        priority: "normal",
+                        modNote: "",
+                        comments: [
+                            {
+                                id: "cmt_1",
+                                authorUsername: "luyen",
+                                authorName: "Người ổn bất tỉnh",
+                                text: "Ey cái này dễ mà",
+                                replies: [
+                                    {
+                                        id: "rep_1",
+                                        authorUsername: "winter",
+                                        authorName: "Người tình mùa đông",
+                                        text: "Bạn chỉ mình cách thêm dấu nháy với!"
+                                    }
+                                ]
+                            },
+                            {
+                                id: "cmt_2",
+                                authorUsername: "hien",
+                                authorName: "Người hiền nhiều tiền",
+                                text: "Thiếu dấu ; rồi bé (hoặc thiếu ngoặc kép chuỗi hello)",
+                                replies: []
+                            }
+                        ]
+                    },
+                    {
+                        id: "post_2",
+                        authorUsername: "hien",
+                        authorName: "Hiền và nhiều tài",
+                        timeAgo: "7 giờ trước",
+                        createdAt: 1002,
+                        privacy: "public",
+                        topic: "Chia sẻ tài liệu",
+                        content: "Mình gửi các bạn một số tài liệu học môn lập trình mạng nhé!",
+                        isCodeSnippet: false,
+                        image: "",
+                        videoUrl: "",
+                        files: ["ltm.pdf", "slide_html_css.pdf"],
+                        fileUrl: "https://developer.mozilla.org/vi/docs/Web/HTML",
+                        likes: 70,
+                        dislikes: 0,
+                        moderationStatus: "approved",
+                        priority: "normal",
+                        modNote: "",
+                        comments: [
+                            {
+                                id: "cmt_3",
+                                authorUsername: "luyen",
+                                authorName: "Phan Hong Luyen",
+                                text: "Cảm ơn bạn rất nhiều, tài liệu rất hữu ích!",
+                                replies: []
+                            }
+                        ]
+                    },
+                    {
+                        id: "post_3",
+                        authorUsername: "luyen",
+                        authorName: "Phan Hong Luyen",
+                        timeAgo: "5 giờ trước",
+                        createdAt: 1003,
+                        privacy: "private",
+                        topic: "Thảo luận chung",
+                        content: "Tôi yêu Việt Nam!!!",
+                        isCodeSnippet: false,
+                        image: "",
+                        videoUrl: "",
+                        files: [],
+                        fileUrl: "",
+                        likes: 100,
+                        dislikes: 0,
+                        moderationStatus: "approved",
+                        priority: "low",
+                        modNote: "",
+                        comments: []
+                    },
+                    {
+                        id: "post_4",
+                        authorUsername: "hien",
+                        authorName: "Hiền và nhiều tài",
+                        timeAgo: "2 giờ trước",
+                        createdAt: 1004,
+                        privacy: "friends",
+                        topic: "Lập trình mạng",
+                        content: "Video và tài liệu ôn tập giao thức HTTP & Socket dành riêng cho nhóm bạn bè.",
+                        isCodeSnippet: false,
+                        image: "",
+                        videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4",
+                        files: ["de_cuong_ltm.pdf"],
+                        fileUrl: "https://developer.mozilla.org/vi/docs/Web/HTTP",
+                        likes: 18,
+                        dislikes: 0,
+                        moderationStatus: "approved",
+                        priority: "normal",
+                        modNote: "",
+                        comments: []
+                    },
+                    {
+                        id: "post_5",
+                        authorUsername: "winter",
+                        authorName: "Người tình mùa đông",
+                        timeAgo: "30 phút trước",
+                        createdAt: 1005,
+                        privacy: "public",
+                        topic: "HTML/CSS",
+                        content: "Nhờ thầy cô và kiểm duyệt viên xem giúp bài thực hành Form đăng ký bằng HTML và CSS ạ!",
+                        isCodeSnippet: false,
+                        image: "",
+                        videoUrl: "",
+                        files: ["bai_tap_form.html"],
+                        fileUrl: "",
+                        likes: 0,
+                        dislikes: 0,
+                        moderationStatus: "pending",
+                        priority: "high",
+                        modNote: "",
+                        comments: []
+                    }
+                ];
+                localStorage.setItem(STORAGE_KEY_POSTS, JSON.stringify(danhSachBaiVietMau));
+            } else {
+                var posts = JSON.parse(localStorage.getItem(STORAGE_KEY_POSTS));
+                for (var j = 0; j < posts.length; j++) {
+                    if (!posts[j].topic) posts[j].topic = "Lập trình mạng";
+                    if (!posts[j].moderationStatus) posts[j].moderationStatus = "approved";
+                    if (!posts[j].priority) posts[j].priority = "normal";
+                    if (typeof posts[j].modNote === "undefined") posts[j].modNote = "";
+                    if (typeof posts[j].videoUrl === "undefined") posts[j].videoUrl = "";
+                    if (typeof posts[j].fileUrl === "undefined") posts[j].fileUrl = "";
+                    if (!posts[j].createdAt) posts[j].createdAt = 1000 + j;
+                    if (!posts[j].comments) posts[j].comments = [];
+                    for (var c = 0; c < posts[j].comments.length; c++) {
+                        if (!posts[j].comments[c].replies) posts[j].comments[c].replies = [];
+                    }
+                }
+                localStorage.setItem(STORAGE_KEY_POSTS, JSON.stringify(posts));
+            }
+
+            if (!localStorage.getItem(STORAGE_KEY_REPORTS)) {
+                var danhSachBaoCaoMau = [
+                    {
+                        id: "rep_101",
+                        postId: "post_1",
+                        postPreview: "Mọi người cho em hỏi lỗi này sửa sao ạ!!",
+                        authorUsername: "winter",
+                        reporterUsername: "hien",
+                        reason: "Nội dung bình luận có câu trêu đùa, cần nhắc nhở giải thích kỹ hơn",
+                        priority: "normal",
+                        status: "pending",
+                        timeAgo: "1 giờ trước"
+                    }
+                ];
+                localStorage.setItem(STORAGE_KEY_REPORTS, JSON.stringify(danhSachBaoCaoMau));
+            }
+        }
+
+        function layDanhSachTaiKhoan() {
+            var chuoi = localStorage.getItem(STORAGE_KEY_USERS);
+            if (!chuoi) {
+                return [];
+            }
+            // [KIẾN THỨC MỞ RỘNG] JSON.parse() chuyển chuỗi JSON trong LocalStorage về lại mảng/object
+            return JSON.parse(chuoi);
+        }
+
+        function luuDanhSachTaiKhoan(dsTaiKhoan) {
+            localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(dsTaiKhoan));
+        }
+
+        function luuNguoiDungHienTai(nguoiDung) {
+            localStorage.setItem(STORAGE_KEY_CURRENT_USER, JSON.stringify(nguoiDung));
+        }
+
+        /* ==================================================================
+           PHẦN 2: SCRIPT XỬ LÝ TRANG ĐĂNG NHẬP / ĐĂNG KÝ (login.html)
+           ================================================================== */
+
+        // Biến theo dõi chế độ hiện tại: 'login' (Đăng nhập) hoặc 'register' (Đăng ký)
+        var cheDoHienTai = "login";
+
+        /* ------------------------------------------------------------------
+           1. CHUYỂN ĐỔI GIỮA CHẾ ĐỘ ĐĂNG NHẬP VÀ ĐĂNG KÝ (DOM CSS & Text)
+           ------------------------------------------------------------------ */
+        function doiCheDo(cheDoMoi) {
+            cheDoHienTai = cheDoMoi;
+
+            var tieuDe = document.getElementById("formHeading");
+            var nhomHoTen = document.getElementById("fullNameGroup");
+            var nhomXacNhanMK = document.getElementById("confirmPasswordGroup");
+            var nutChinh = document.getElementById("btnDangNhap");
+            var nutPhu = document.getElementById("btnDangKy");
+            var hopThongBao = document.getElementById("alertBox");
+
+            hopThongBao.className = "alert-msg";
+            hopThongBao.style.display = "none";
+
+            if (cheDoMoi === "register") {
+                tieuDe.innerText = "ĐĂNG KÝ";
+                nhomHoTen.style.display = "block";
+                nhomXacNhanMK.style.display = "block";
+                nutChinh.innerText = "Đăng ký ngay";
+                nutPhu.innerText = "Quay lại đăng nhập";
+            } else {
+                tieuDe.innerText = "ĐĂNG NHẬP";
+                nhomHoTen.style.display = "none";
+                nhomXacNhanMK.style.display = "none";
+                nutChinh.innerText = "Đăng nhập";
+                nutPhu.innerText = "Đăng ký";
+            }
+        }
+
+        function chuyenCheDo() {
+            if (cheDoHienTai === "login") {
+                doiCheDo("register");
+            } else {
+                doiCheDo("login");
+            }
+        }
+
+        function hienThiThongBao(noiDung, laLoi) {
+            var hopThongBao = document.getElementById("alertBox");
+            hopThongBao.innerText = noiDung;
+            if (laLoi) {
+                hopThongBao.className = "alert-msg error";
+            } else {
+                hopThongBao.className = "alert-msg success";
+            }
+            hopThongBao.style.display = "block";
+        }
+
+        /* ------------------------------------------------------------------
+           2. KIỂM TRA DỮ LIỆU FORM (FORM VALIDATION - Slide JS trang 76, 77)
+           ------------------------------------------------------------------ */
+        function xuLyForm() {
+            var tenDangNhap = document.getElementById("usernameInput").value.trim();
+            var matKhau = document.getElementById("passwordInput").value.trim();
+            var hoTen = document.getElementById("fullNameInput").value.trim();
+            var nhapLaiMK = document.getElementById("confirmPasswordInput").value.trim();
+
+            if (tenDangNhap === "" || matKhau === "") {
+                hienThiThongBao("Vui lòng nhập đầy đủ Tên đăng nhập và Mật khẩu!", true);
+                return false;
+            }
+
+            var dsTaiKhoan = layDanhSachTaiKhoan();
+
+            if (cheDoHienTai === "login") {
+                // Duyệt danh sách tài khoản bằng vòng lặp for để kiểm tra thông tin
+                var timThay = null;
+                for (var i = 0; i < dsTaiKhoan.length; i++) {
+                    if (dsTaiKhoan[i].username === tenDangNhap && dsTaiKhoan[i].password === matKhau) {
+                        timThay = dsTaiKhoan[i];
+                        break;
+                    }
+                }
+
+                if (timThay != null) {
+                    luuNguoiDungHienTai(timThay);
+                    if (timThay.role === "moderator") {
+                        hienThiThongBao("Đăng nhập Kiểm duyệt viên thành công! Đang chuyển sang Trang kiểm duyệt...", false);
+                        setTimeout(function () {
+                            window.location.href = "moderator.html";
+                        }, 600);
+                    } else {
+                        hienThiThongBao("Đăng nhập thành công! Đang chuyển sang Trang cá nhân...", false);
+                        // [KIẾN THỨC MỞ RỘNG] setTimeout() trì hoãn 600ms để người dùng kịp đọc thông báo trước khi chuyển trang
+                        setTimeout(function () {
+                            window.location.href = "account_post.html";
+                        }, 600);
+                    }
+                } else {
+                    hienThiThongBao("Tên đăng nhập hoặc mật khẩu không chính xác!", true);
+                }
+            } else {
+                // Kiểm tra dữ liệu khi Đăng ký tài khoản mới
+                if (hoTen === "") {
+                    hienThiThongBao("Vui lòng nhập Họ và tên!", true);
+                    return false;
+                }
+                if (matKhau.length < 3) {
+                    hienThiThongBao("Mật khẩu phải có ít nhất 3 ký tự!", true);
+                    return false;
+                }
+                if (matKhau !== nhapLaiMK) {
+                    hienThiThongBao("Mật khẩu nhập lại không khớp!", true);
+                    return false;
+                }
+
+                // Kiểm tra trùng tên đăng nhập (không phân biệt chữ hoa/thường)
+                for (var j = 0; j < dsTaiKhoan.length; j++) {
+                    if (dsTaiKhoan[j].username.toLowerCase() === tenDangNhap.toLowerCase()) {
+                        hienThiThongBao("Tên đăng nhập này đã tồn tại. Vui lòng chọn tên khác!", true);
+                        return false;
+                    }
+                }
+
+                var taiKhoanMoi = {
+                    username: tenDangNhap,
+                    password: matKhau,
+                    fullName: hoTen,
+                    role: "member",
+                    email: tenDangNhap + "@hnue.edu.vn",
+                    bio: "Thành viên mới của THE FORUM",
+                    friends: [],
+                    friendRequests: [],
+                    savedPostIds: []
+                };
+                dsTaiKhoan.push(taiKhoanMoi);
+                luuDanhSachTaiKhoan(dsTaiKhoan);
+                luuNguoiDungHienTai(taiKhoanMoi);
+
+                hienThiThongBao("Đăng ký thành công! Đang chuyển sang Trang cá nhân...", false);
+                setTimeout(function () {
+                    window.location.href = "account_post.html";
+                }, 700);
+            }
+
+            // Trả về false để chặn gửi form tải lại trang mặc định
+            return false;
+        }
+
+        function dienTaiKhoanMau(ten, matKhau) {
+            doiCheDo("login");
+            document.getElementById("usernameInput").value = ten;
+            document.getElementById("passwordInput").value = matKhau;
+        }
+
+        window.onload = function () {
+            khoiTaoDuLieuMau();
+        };
+    </script>
+</body>
+
+</html>

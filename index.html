@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE FORUM - Trang chủ diễn đàn</title>
+    <!-- Liên kết file CSS bên ngoài (External Style - Slide CSS trang 8) -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- PHẦN ĐẦU TRANG (HEADER) -->
+    <header>
+        <div class="header-top">
+            <div class="logo-container">
+                <!-- Chèn ảnh logo bằng thẻ <img> với đường dẫn tương đối (Slide HTML trang 43) -->
+                <img src="img/logo.png" alt="Logo THE FORUM" title="THE FORUM" class="logo-icon">
+                <div>
+                    <h1 class="brand-title">THE FORUM</h1>
+                    <p class="brand-slogan">Diễn đàn thảo luận kỹ thuật phần mềm và công nghệ số</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- HÀNG DƯỚI HEADER: THANH ĐIỀU HƯỚNG (TRÁI) & KHỐI TÀI KHOẢN HOVER (PHẢI) -->
+        <div class="header-bottom">
+            <nav class="header-nav">
+                <a href="index.html" class="nav-btn active">
+                    <img src="img/homeicon.png" alt="Trang chủ" class="btn-icon"> Trang chủ
+                </a>
+                <a href="account_post.html" class="nav-btn inactive">
+                    <img src="img/personicon.png" alt="Trang cá nhân" class="btn-icon"> Trang cá nhân
+                </a>
+                <!-- Nút Kiểm duyệt chỉ hiển thị khi người dùng có vai trò Moderator -->
+                <a id="navModLink" href="moderator.html" class="nav-btn inactive" style="display: none;">
+                    <img src="img/settingicon.png" alt="Kiểm duyệt" class="btn-icon"> Kiểm duyệt
+                </a>
+            </nav>
+
+            <!-- Khối bao ngoài tên/avatar và hộp nổi ẩn; chỉ hiện hộp nổi khi hover vào đây -->
+            <div class="header-user-menu">
+                <a id="headerUserLink" href="login.html" class="header-user-status">
+                    <span id="headerUserName">Guest</span>
+                    <img src="img/avatar.png" alt="Ảnh đại diện" class="header-avatar-img">
+                </a>
+
+                <div class="account-dropdown-wrap">
+                    <aside class="sidebar-card">
+                        <div class="sidebar-user-header">
+                            <div class="sidebar-avatar">
+                                <img src="img/avatar.png" alt="Ảnh đại diện" class="avatar-img">
+                            </div>
+                            <div class="sidebar-user-name" id="sidebarUserName">Guest</div>
+                        </div>
+
+                        <!-- Đường kẻ ngang ngăn cách (Slide HTML trang 23) -->
+                        <hr class="sidebar-divider">
+
+                        <a href="account_post.html" class="sidebar-action-btn">
+                            <img src="img/settingicon.png" alt="Cài đặt" class="btn-icon">
+                            <span id="sidebarSettingsLabel">Cài đặt</span>
+                        </a>
+
+                        <div id="sidebarAuthArea">
+                            <!-- JavaScript sẽ hiển thị nút Log in hoặc Log out tại đây -->
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- PHẦN THÂN TRANG (MAIN) -->
+    <main class="main-wrapper">
+        <!-- THANH TÌM KIẾM BÀI VIẾT -->
+        <div class="search-container">
+            <div class="search-input-wrapper">
+                <input type="text" id="searchInput" class="search-input"
+                    placeholder="Tìm kiếm theo nội dung, chủ đề hoặc tên tài liệu..." oninput="xuLyTimKiem()">
+                <button type="button" class="search-btn" onclick="xuLyTimKiem()" title="Tìm kiếm">
+                    <img src="img/researchicon.png" alt="Tìm kiếm" class="search-icon">
+                </button>
+            </div>
+        </div>
+
+        <!-- KHU VỰC LỌC CHỦ ĐỀ, SẮP XẾP VÀ DANH SÁCH BÀI VIẾT -->
+        <div class="content-layout">
+            <section class="feed-container">
+                <!-- Thanh công cụ Lọc theo chủ đề / loại nội dung và Sắp xếp -->
+                <div class="toolbar-card">
+                    <div class="toolbar-group">
+                        <label for="filterTopic" class="toolbar-label">Chủ đề:</label>
+                        <select id="filterTopic" class="toolbar-select" onchange="xuLyTimKiem()">
+                            <option value="all">Tất cả chủ đề</option>
+                            <option value="Lập trình mạng">Lập trình mạng</option>
+                            <option value="HTML/CSS">HTML/CSS</option>
+                            <option value="JavaScript">JavaScript</option>
+                            <option value="Chia sẻ tài liệu">Chia sẻ tài liệu</option>
+                            <option value="Thảo luận chung">Thảo luận chung</option>
+                        </select>
+                    </div>
+
+                    <div class="toolbar-group">
+                        <label for="filterType" class="toolbar-label">Lọc:</label>
+                        <select id="filterType" class="toolbar-select" onchange="xuLyTimKiem()">
+                            <option value="all">Tất cả bài viết</option>
+                            <option value="has_resource">Có tài liệu / Video</option>
+                            <option value="popular">Hữu ích & Nhiều Like (&ge; 10)</option>
+                            <option value="friends_only">Bài của bạn bè</option>
+                            <option value="saved">Đã lưu</option>
+                        </select>
+                    </div>
+
+                    <div class="toolbar-group">
+                        <label for="sortOrder" class="toolbar-label">Sắp xếp:</label>
+                        <select id="sortOrder" class="toolbar-select" onchange="xuLyTimKiem()">
+                            <option value="newest">Mới nhất</option>
+                            <option value="most_liked">Nhiều Like nhất</option>
+                            <option value="most_commented">Nhiều bình luận nhất</option>
+                            <option value="topic_az">Chủ đề (A - Z)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Danh sách bài viết được render bằng JavaScript -->
+                <div id="postsFeed"></div>
+            </section>
+        </div>
+    </main>
+
+    <!-- MODAL MỞ & XEM TÀI LIỆU CHIA SẺ -->
+    <div id="resourceModal" class="modal-overlay">
+        <div class="modal-card">
+            <h3 class="modal-title">Chi tiết tài liệu học tập</h3>
+            <div id="resourceModalBody" style="font-size: 14px; line-height: 1.6; margin-bottom: 14px;"></div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="dongModalTaiLieu()">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL BÁO CÁO NỘI DUNG KHÔNG PHÙ HỢP -->
+    <div id="reportModal" class="modal-overlay">
+        <div class="modal-card">
+            <h3 class="modal-title">Báo cáo nội dung không phù hợp</h3>
+            <input type="hidden" id="reportPostId">
+            <div class="form-grid-row">
+                <label for="reportReasonSelect" class="form-field-label">Chọn lý do báo cáo:</label>
+                <select id="reportReasonSelect" class="form-field-control">
+                    <option value="Ngôn từ chưa chuẩn mực hoặc spam">Ngôn từ chưa chuẩn mực hoặc spam</option>
+                    <option value="Tài liệu / liên kết không an toàn hoặc hỏng">Tài liệu / liên kết không an toàn hoặc
+                        hỏng</option>
+                    <option value="Nội dung sai lệch kiến thức môn học">Nội dung sai lệch kiến thức môn học</option>
+                    <option value="Khác">Lý do khác</option>
+                </select>
+            </div>
+            <div class="form-grid-row">
+                <label for="reportNoteInput" class="form-field-label">Mô tả thêm (tùy chọn):</label>
+                <textarea id="reportNoteInput" class="textarea-box" style="min-height: 80px;"
+                    placeholder="Nhập chi tiết để người kiểm duyệt xem xét..."></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="dongModalBaoCao()">Hủy</button>
+                <button type="button" class="btn-save" onclick="guiBaoCaoViPham()">Gửi báo cáo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHÂN TRANG (FOOTER) 3 CỘT -->
+    <footer>
+        <div class="footer-columns">
+            <div class="footer-col">
+                <h3>Liên hệ</h3>
+                <p><a href="#" onclick="hienThiThongTinFooter('lienhe'); return false;">theforum@hnue.edu.vn</a></p>
+            </div>
+            <div class="footer-col">
+                <h3>Chính sách</h3>
+                <p><a href="#" onclick="hienThiThongTinFooter('chinhsach'); return false;">Quy định diễn đàn</a></p>
+            </div>
+            <div class="footer-col">
+                <h3>Hỗ trợ</h3>
+                <p><a href="#" onclick="hienThiThongTinFooter('hotro'); return false;">Hướng dẫn sử dụng</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MÃ JAVASCRIPT INTERNAL (Slide JS trang 6) -->
+    <script type="text/javascript">
+        /* ==================================================================
+           PHẦN 1: QUẢN LÝ DỮ LIỆU CHUNG BẰNG LOCALSTORAGE (INTERNAL JS)
+           ================================================================== */
+        const STORAGE_KEY_POSTS = "the_forum_posts";
+        const STORAGE_KEY_USERS = "the_forum_users";
+        const STORAGE_KEY_CURRENT_USER = "the_forum_current_user";
+        const STORAGE_KEY_REPORTS = "the_forum_reports";
+
+        function kiemTraLocalStorage() {
+            if (typeof (Storage) !== "undefined") {
+                return true;
+            } else {
+                alert("Trình duyệt của bạn không hỗ trợ LocalStorage!");
+                return false;
+            }
+        }
+
+        // Khởi tạo dữ liệu mẫu gồm thành viên, kiểm duyệt viên, bài viết 3 phạm vi và báo cáo
+        function khoiTaoDuLieuMau() {
+            if (!kiemTraLocalStorage()) {
+                return;
+            }
+
+            var danhSachTaiKhoanMau = [
+                {
+                    username: "luyen",
+                    password: "123",
+                    fullName: "Phan Hong Luyen",
+                    role: "member",
+                    email: "luyen@hnue.edu.vn",
+                    bio: "Sinh viên CNTT - Yêu thích lập trình Web và Mạng máy tính",
+                    friends: ["hien"],
+                    friendRequests: ["winter"],
+                    savedPostIds: ["post_2"]
+                },
+                {
+                    username: "winter",
+                    password: "123",
+                    fullName: "Người tình mùa đông",
+                    role: "member",
+                    email: "winter@hnue.edu.vn",
+                    bio: "Thành viên tích cực hỏi đáp lập trình",
+                    friends: [],
+                    friendRequests: [],
+                    savedPostIds: []
+                },
+                {
+                    username: "hien",
+                    password: "123",
+                    fullName: "Hiền và nhiều tài",
+                    role: "member",
+                    email: "hien@hnue.edu.vn",
+                    bio: "Chia sẻ tài liệu học tập môn Lập trình mạng",
+                    friends: ["luyen"],
+                    friendRequests: [],
+                    savedPostIds: ["post_1"]
+                },
+                {
+                    username: "mod",
+                    password: "123",
+                    fullName: "Nguyễn Kiểm Duyệt",
+                    role: "moderator",
+                    email: "mod@hnue.edu.vn",
+                    bio: "Người kiểm duyệt nội dung diễn đàn THE FORUM",
+                    friends: ["luyen"],
+                    friendRequests: [],
+                    savedPostIds: []
+                }
+            ];
+
+            if (!localStorage.getItem(STORAGE_KEY_USERS)) {
+                localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(danhSachTaiKhoanMau));
+            } else {
+                var users = JSON.parse(localStorage.getItem(STORAGE_KEY_USERS));
+                var coMod = false;
+                for (var i = 0; i < users.length; i++) {
+                    if (!users[i].role) users[i].role = "member";
+                    if (!users[i].email) users[i].email = users[i].username + "@hnue.edu.vn";
+                    if (!users[i].bio) users[i].bio = "Thành viên diễn đàn THE FORUM";
+                    if (!users[i].friends) users[i].friends = [];
+                    if (!users[i].friendRequests) users[i].friendRequests = [];
+                    if (!users[i].savedPostIds) users[i].savedPostIds = [];
+                    if (users[i].username === "mod") coMod = true;
+                }
+                if (!coMod) {
+                    users.push(danhSachTaiKhoanMau[3]);
+                }
+                localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users));
+            }
+
+            if (!localStorage.getItem(STORAGE_KEY_POSTS)) {
+                var danhSachBaiVietMau = [
+                    {
+                        id: "post_1",
+                        authorUsername: "winter",
+                        authorName: "Người tình mùa đông",
+                        timeAgo: "5 giờ trước",
+                        createdAt: 1001,
+                        privacy: "public",
+                        topic: "JavaScript",
+                        content: "Mọi người cho em hỏi lỗi này sửa sao ạ!!",
+                        isCodeSnippet: true,
+                        image: "",
+                        videoUrl: "",
+                        files: [],
+                        fileUrl: "",
+                        likes: 1,
+                        dislikes: 50,
+                        moderationStatus: "approved",
+                        priority: "normal",
+                        modNote: "",
+                        comments: [
+                            {
+                                id: "cmt_1",
+                                authorUsername: "luyen",
+                                authorName: "Người ổn bất tỉnh",
+                                text: "Ey cái này dễ mà",
+                                replies: [
+                                    {
+                                        id: "rep_1",
+                                        authorUsername: "winter",
+                                        authorName: "Người tình mùa đông",
+                                        text: "Bạn chỉ mình cách thêm dấu nháy với!"
+                                    }
+                                ]
+                            },
+                            {
+                                id: "cmt_2",
+                                authorUsername: "hien",
+                                authorName: "Người hiền nhiều tiền",
+                                text: "Thiếu dấu ; rồi bé (hoặc thiếu ngoặc kép chuỗi hello)",
+                                replies: []
+                            }
+                        ]
+                    },
+                    {
+                        id: "post_2",
+                        authorUsername: "hien",
+                        authorName: "Hiền và nhiều tài",
+                        timeAgo: "7 giờ trước",
+                        createdAt: 1002,
+                        privacy: "public",
+                        topic: "Chia sẻ tài liệu",
+                        content: "Mình gửi các bạn một số tài liệu học môn lập trình mạng nhé!",
+                        isCodeSnippet: false,
+                        image: "",
+                        videoUrl: "",
+                        files: ["ltm.pdf", "slide_html_css.pdf"],
+                        fileUrl: "https://developer.mozilla.org/vi/docs/Web/HTML",
+                        likes: 70,
+                        dislikes: 0,
+                        moderationStatus: "approved",
+                        priority: "normal",
+                        modNote: "",
+                        comments: [
+                            {
+                                id: "cmt_3",
+                                authorUsername: "luyen",
+                                authorName: "Phan Hong Luyen",
+                                text: "Cảm ơn bạn rất nhiều, tài liệu rất hữu ích!",
+                                replies: []
+                            }
+                        ]
+                    },
+                    {
+                        id: "post_3",
+                        authorUsername: "luyen",
+                        authorName: "Phan Hong Luyen",
+                        timeAgo: "5 giờ trước",
+                        createdAt: 1003,
+                        privacy: "private",
+                        topic: "Thảo luận chung",
+                        content: "Tôi yêu Việt Nam!!!",
+                        isCodeSnippet: false,
+                        image: "",
+                        videoUrl: "",
+                        files: [],
+                        fileUrl: "",
+                        likes: 100,
+                        dislikes: 0,
+                        moderationStatus: "approved",
+                        priority: "low",
+                        modNote: "",
+                        comments: []
+                    },
+                    {
+                        id: "post_4",
+                        authorUsername: "hien",
+                        authorName: "Hiền và nhiều tài",
+                        timeAgo: "2 giờ trước",
+                        createdAt: 1004,
+                        privacy: "friends",
+                        topic: "Lập trình mạng",
+                        content: "Video và tài liệu ôn tập giao thức HTTP & Socket dành riêng cho nhóm bạn bè.",
+                        isCodeSnippet: false,
+                        image: "",
+                        videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4",
+                        files: ["de_cuong_ltm.pdf"],
+                        fileUrl: "https://developer.mozilla.org/vi/docs/Web/HTTP",
+                        likes: 18,
+                        dislikes: 0,
+                        moderationStatus: "approved",
+                        priority: "normal",
+                        modNote: "",
+                        comments: []
+                    },
+                    {
+                        id: "post_5",
+                        authorUsername: "winter",
+                        authorName: "Người tình mùa đông",
+                        timeAgo: "30 phút trước",
+                        createdAt: 1005,
+                        privacy: "public",
+                        topic: "HTML/CSS",
+                        content: "Nhờ thầy cô và kiểm duyệt viên xem giúp bài thực hành Form đăng ký bằng HTML và CSS ạ!",
+                        isCodeSnippet: false,
+                        image: "",
+                        videoUrl: "",
+                        files: ["bai_tap_form.html"],
+                        fileUrl: "",
+                        likes: 0,
+                        dislikes: 0,
+                        moderationStatus: "pending",
+                        priority: "high",
+                        modNote: "",
+                        comments: []
+                    }
+                ];
+                localStorage.setItem(STORAGE_KEY_POSTS, JSON.stringify(danhSachBaiVietMau));
+            } else {
+                var posts = JSON.parse(localStorage.getItem(STORAGE_KEY_POSTS));
+                for (var j = 0; j < posts.length; j++) {
+                    if (!posts[j].topic) posts[j].topic = "Lập trình mạng";
+                    if (!posts[j].moderationStatus) posts[j].moderationStatus = "approved";
+                    if (!posts[j].priority) posts[j].priority = "normal";
+                    if (typeof posts[j].modNote === "undefined") posts[j].modNote = "";
+                    if (typeof posts[j].videoUrl === "undefined") posts[j].videoUrl = "";
+                    if (typeof posts[j].fileUrl === "undefined") posts[j].fileUrl = "";
+                    if (!posts[j].createdAt) posts[j].createdAt = 1000 + j;
+                    if (!posts[j].comments) posts[j].comments = [];
+                    for (var c = 0; c < posts[j].comments.length; c++) {
+                        if (!posts[j].comments[c].replies) posts[j].comments[c].replies = [];
+                    }
+                }
+                localStorage.setItem(STORAGE_KEY_POSTS, JSON.stringify(posts));
+            }
+
+            if (!localStorage.getItem(STORAGE_KEY_REPORTS)) {
+                var danhSachBaoCaoMau = [
+                    {
+                        id: "rep_101",
+                        postId: "post_1",
+                        postPreview: "Mọi người cho em hỏi lỗi này sửa sao ạ!!",
+                        authorUsername: "winter",
+                        reporterUsername: "hien",
+                        reason: "Nội dung bình luận có câu trêu đùa, cần nhắc nhở giải thích kỹ hơn",
+                        priority: "normal",
+                        status: "pending",
+                        timeAgo: "1 giờ trước"
+                    }
+                ];
+                localStorage.setItem(STORAGE_KEY_REPORTS, JSON.stringify(danhSachBaoCaoMau));
+            }
+        }
+
+        function layDanhSachTaiKhoan() {
+            var chuoi = localStorage.getItem(STORAGE_KEY_USERS);
+            return chuoi ? JSON.parse(chuoi) : [];
+        }
+
+        function luuDanhSachTaiKhoan(dsTaiKhoan) {
+            localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(dsTaiKhoan));
+        }
+
+        function layNguoiDungHienTai() {
+            var chuoi = localStorage.getItem(STORAGE_KEY_CURRENT_USER);
+            if (!chuoi) {
+                return null;
+            }
+            var cur = JSON.parse(chuoi);
+            // Đồng bộ lấy bản mới nhất từ STORAGE_KEY_USERS (để cập nhật bạn bè/bài đã lưu)
+            var users = layDanhSachTaiKhoan();
+            for (var i = 0; i < users.length; i++) {
+                if (users[i].username === cur.username) {
+                    localStorage.setItem(STORAGE_KEY_CURRENT_USER, JSON.stringify(users[i]));
+                    return users[i];
+                }
+            }
+            return cur;
+        }
+
+        function capNhatNguoiDungTrongDanhSach(nguoiDungMoi) {
+            var users = layDanhSachTaiKhoan();
+            for (var i = 0; i < users.length; i++) {
+                if (users[i].username === nguoiDungMoi.username) {
+                    users[i] = nguoiDungMoi;
+                    break;
+                }
+            }
+            luuDanhSachTaiKhoan(users);
+            localStorage.setItem(STORAGE_KEY_CURRENT_USER, JSON.stringify(nguoiDungMoi));
+        }
+
+        function xoaNguoiDungHienTai() {
+            localStorage.removeItem(STORAGE_KEY_CURRENT_USER);
+        }
+
+        function layDanhSachBaiViet() {
+            var chuoi = localStorage.getItem(STORAGE_KEY_POSTS);
+            return chuoi ? JSON.parse(chuoi) : [];
+        }
+
+        function luuDanhSachBaiViet(danhSach) {
+            localStorage.setItem(STORAGE_KEY_POSTS, JSON.stringify(danhSach));
+        }
+
+        function layDanhSachBaoCao() {
+            var chuoi = localStorage.getItem(STORAGE_KEY_REPORTS);
+            return chuoi ? JSON.parse(chuoi) : [];
+        }
+
+        function luuDanhSachBaoCao(danhSach) {
+            localStorage.setItem(STORAGE_KEY_REPORTS, JSON.stringify(danhSach));
+        }
+
+        /* ==================================================================
+           PHẦN 2: TRẠNG THÁI GIAO DIỆN ĐẦU TRANG & HIỂN THỊ BÀI VIẾT
+           ================================================================== */
+        var trangThaiBinhLuan = {};
+        var trangThaiFormTraLoi = {};
+
+        function capNhatTrangThaiNguoiDung() {
+            var nguoiDung = layNguoiDungHienTai();
+            var headerNameEl = document.getElementById("headerUserName");
+            var headerLinkEl = document.getElementById("headerUserLink");
+            var sidebarNameEl = document.getElementById("sidebarUserName");
+            var sidebarAuthEl = document.getElementById("sidebarAuthArea");
+            var sidebarSettingsLabel = document.getElementById("sidebarSettingsLabel");
+            var navModLink = document.getElementById("navModLink");
+
+            if (nguoiDung != null) {
+                var tenHienThi = nguoiDung.fullName ? nguoiDung.fullName : nguoiDung.username;
+                headerNameEl.innerText = tenHienThi;
+                headerLinkEl.href = "account_post.html";
+                sidebarNameEl.innerText = tenHienThi;
+                sidebarSettingsLabel.innerText = "Quản lý tài khoản";
+                sidebarAuthEl.innerHTML =
+                    '<a class="sidebar-auth-link" onclick="dangXuat()">' +
+                    '<img src="img/loginicon.png" alt="Log out" class="btn-icon"> Log out</a>';
+
+                if (nguoiDung.role === "moderator") {
+                    navModLink.style.display = "inline-flex";
+                } else {
+                    navModLink.style.display = "none";
+                }
+            } else {
+                headerNameEl.innerText = "Guest";
+                headerLinkEl.href = "login.html";
+                sidebarNameEl.innerText = "Guest";
+                sidebarSettingsLabel.innerText = "Cài đặt";
+                sidebarAuthEl.innerHTML =
+                    '<a href="login.html" class="sidebar-auth-link">' +
+                    '<img src="img/loginicon.png" alt="Log in" class="btn-icon"> Log in</a>';
+                navModLink.style.display = "none";
+            }
+        }
+
+        function laBanBe(danhSachBan, usernameCanTim) {
+            if (!danhSachBan) return false;
+            for (var i = 0; i < danhSachBan.length; i++) {
+                if (danhSachBan[i] === usernameCanTim) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function daLuuBaiViet(nguoiDung, postId) {
+            if (!nguoiDung || !nguoiDung.savedPostIds) return false;
+            for (var i = 0; i < nguoiDung.savedPostIds.length; i++) {
+                if (nguoiDung.savedPostIds[i] === postId) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /* Kiểm tra phạm vi 3 mức: Public / Friends / Private + Đã được kiểm duyệt */
+        function kiemTraQuyenXemBaiViet(post, nguoiDung) {
+            if (post.moderationStatus !== "approved") {
+                return false;
+            }
+            if (post.privacy === "public") {
+                return true;
+            }
+            if (nguoiDung == null) {
+                return false;
+            }
+            if (post.authorUsername === nguoiDung.username) {
+                return true;
+            }
+            if (post.privacy === "friends" && laBanBe(nguoiDung.friends, post.authorUsername)) {
+                return true;
+            }
+            return false;
+        }
+
+        /* Tạo thẻ HTML cho Video (<video controls> theo Slide HTML trang 91) */
+        function taoHtmlVideo(videoUrl) {
+            if (!videoUrl || videoUrl.trim() === "") {
+                return "";
+            }
+            var url = videoUrl.trim();
+            var urlThuong = url.toLowerCase();
+
+            if (urlThuong.indexOf("data:video/") === 0 ||
+                urlThuong.indexOf("blob:") === 0 ||
+                urlThuong.indexOf(".mp4") !== -1 ||
+                urlThuong.indexOf(".webm") !== -1 ||
+                urlThuong.indexOf(".ogg") !== -1) {
+                return '<div class="post-video-box">' +
+                    '<video class="post-video-player" controls preload="metadata">' +
+                    '<source src="' + url + '">' +
+                    'Trình duyệt không hỗ trợ phát video HTML5.' +
+                    '</video></div>';
+            }
+
+            // Chuyển link YouTube sang link nhúng bằng cắt chuỗi cơ bản (không dùng regex)
+            if (urlThuong.indexOf("youtube.com/watch?v=") !== -1) {
+                var phan = url.split("watch?v=");
+                var videoId = phan[1].split("&")[0];
+                return '<div class="post-video-box">' +
+                    '<iframe class="post-video-player" height="280" src="https://www.youtube.com/embed/' + videoId + '" allowfullscreen></iframe>' +
+                    '</div>';
+            }
+
+            if (urlThuong.indexOf("youtu.be/") !== -1) {
+                var phanNgan = url.split("youtu.be/");
+                var idNgan = phanNgan[1].split("?")[0];
+                return '<div class="post-video-box">' +
+                    '<iframe class="post-video-player" height="280" src="https://www.youtube.com/embed/' + idNgan + '" allowfullscreen></iframe>' +
+                    '</div>';
+            }
+
+            return '<div style="margin: 8px 0px; font-size: 13px;">Video liên kết: <a href="' + url + '" target="_blank">' + url + '</a></div>';
+        }
+
+        /* Sắp xếp danh sách bài viết bằng thuật toán sắp xếp nổi bọt cơ bản */
+        function sapXepDanhSachBaiViet(danhSach, kieuSapXep) {
+            var ketQua = [];
+            for (var i = 0; i < danhSach.length; i++) {
+                ketQua.push(danhSach[i]);
+            }
+
+            for (var a = 0; a < ketQua.length - 1; a++) {
+                for (var b = a + 1; b < ketQua.length; b++) {
+                    var canDoiCho = false;
+                    var tA = ketQua[a];
+                    var tB = ketQua[b];
+
+                    if (kieuSapXep === "newest") {
+                        if ((tB.createdAt || 0) > (tA.createdAt || 0)) canDoiCho = true;
+                    } else if (kieuSapXep === "most_liked") {
+                        if ((tB.likes || 0) > (tA.likes || 0)) canDoiCho = true;
+                    } else if (kieuSapXep === "most_commented") {
+                        var cA = tA.comments ? tA.comments.length : 0;
+                        var cB = tB.comments ? tB.comments.length : 0;
+                        if (cB > cA) canDoiCho = true;
+                    } else if (kieuSapXep === "topic_az") {
+                        if ((tA.topic || "") > (tB.topic || "")) canDoiCho = true;
+                    }
+
+                    if (canDoiCho) {
+                        var tam = ketQua[a];
+                        ketQua[a] = ketQua[b];
+                        ketQua[b] = tam;
+                    }
+                }
+            }
+            return ketQua;
+        }
+
+        function taoHtmlKetBan(authorUsername, nguoiDungHienTai, tatCaTaiKhoan) {
+            if (!nguoiDungHienTai || nguoiDungHienTai.username === authorUsername) {
+                return "";
+            }
+            if (laBanBe(nguoiDungHienTai.friends, authorUsername)) {
+                return '<button type="button" class="btn-connect connected" disabled>Bạn bè</button>';
+            }
+            if (laBanBe(nguoiDungHienTai.friendRequests, authorUsername)) {
+                return '<button type="button" class="btn-connect" onclick="xuLyKetBanNhanh(\'' + authorUsername + '\')">Chấp nhận kết bạn</button>';
+            }
+            // Kiểm tra đã gửi lời mời sang tài khoản đích chưa
+            for (var i = 0; i < tatCaTaiKhoan.length; i++) {
+                if (tatCaTaiKhoan[i].username === authorUsername) {
+                    if (laBanBe(tatCaTaiKhoan[i].friendRequests, nguoiDungHienTai.username)) {
+                        return '<button type="button" class="btn-connect" disabled>Đã gửi lời mời</button>';
+                    }
+                }
+            }
+            return '<button type="button" class="btn-connect" onclick="xuLyKetBanNhanh(\'' + authorUsername + '\')">+ Kết bạn</button>';
+        }
+
+        function taoHtmlCodeMauLoi() {
+            return '<div class="code-preview-box">' +
+                '<div class="code-editor-top">' +
+                '  <span class="line-num">1</span><span class="code-kw">print</span>(hello)' +
+                '</div>' +
+                '<div class="code-terminal-tab">Shell &times;</div>' +
+                '<pre class="code-terminal-body">' +
+                '<span class="term-purple">&gt;&gt;&gt; %Run -c $EDITOR_CONTENT</span>\n' +
+                '<span class="term-red">Traceback (most recent call last):</span>\n' +
+                '  <span class="term-blue">File "&lt;string&gt;", line 1, in &lt;module&gt;</span>\n' +
+                '<span class="term-red">NameError: name \'hello\' is not defined</span>' +
+                '</pre></div>';
+        }
+
+        function layNhanPhamVi(privacy) {
+            if (privacy === "friends") return "Bạn bè";
+            if (privacy === "private") return "Chỉ mình tôi";
+            return "Công khai";
+        }
+
+        function hienThiDanhSachBaiViet(tuKhoaTimKiem) {
+            var feedContainer = document.getElementById("postsFeed");
+            var tatCaBaiViet = layDanhSachBaiViet();
+            var nguoiDung = layNguoiDungHienTai();
+            var tatCaTaiKhoan = layDanhSachTaiKhoan();
+
+            var topicLoc = document.getElementById("filterTopic").value;
+            var typeLoc = document.getElementById("filterType").value;
+            var sortOrder = document.getElementById("sortOrder").value;
+            var tuKhoa = tuKhoaTimKiem ? tuKhoaTimKiem.toLowerCase().trim() : "";
+
+            var danhSachLoc = [];
+            for (var i = 0; i < tatCaBaiViet.length; i++) {
+                var bai = tatCaBaiViet[i];
+
+                if (!kiemTraQuyenXemBaiViet(bai, nguoiDung)) {
+                    continue;
+                }
+
+                if (topicLoc !== "all" && bai.topic !== topicLoc) {
+                    continue;
+                }
+
+                if (typeLoc === "has_resource") {
+                    var coTaiLieu = (bai.files && bai.files.length > 0) || (bai.videoUrl && bai.videoUrl !== "");
+                    if (!coTaiLieu) continue;
+                } else if (typeLoc === "popular") {
+                    if ((bai.likes || 0) < 10) continue;
+                } else if (typeLoc === "friends_only") {
+                    if (!nguoiDung || !laBanBe(nguoiDung.friends, bai.authorUsername)) continue;
+                } else if (typeLoc === "saved") {
+                    if (!daLuuBaiViet(nguoiDung, bai.id)) continue;
+                }
+
+                if (tuKhoa !== "") {
+                    var noiDungThuong = (bai.content || "").toLowerCase();
+                    var tacGiaThuong = (bai.authorName || "").toLowerCase();
+                    var chuDeThuong = (bai.topic || "").toLowerCase();
+                    var tepThuong = (bai.files ? bai.files.join(" ") : "").toLowerCase();
+
+                    var timThay = noiDungThuong.indexOf(tuKhoa) !== -1 ||
+                        tacGiaThuong.indexOf(tuKhoa) !== -1 ||
+                        chuDeThuong.indexOf(tuKhoa) !== -1 ||
+                        tepThuong.indexOf(tuKhoa) !== -1;
+
+                    if (!timThay) continue;
+                }
+
+                danhSachLoc.push(bai);
+            }
+
+            var danhSachHienThi = sapXepDanhSachBaiViet(danhSachLoc, sortOrder);
+
+            if (danhSachHienThi.length === 0) {
+                feedContainer.innerHTML = '<div class="empty-state">Không tìm thấy bài viết hoặc tài liệu nào phù hợp.</div>';
+                return;
+            }
+
+            var htmlTong = "";
+            for (var k = 0; k < danhSachHienThi.length; k++) {
+                var post = danhSachHienThi[k];
+
+                var iconPhamVi = post.privacy === "public" ? "img/publicicon.png" : "img/privateicon.png";
+                var tenIconPhamVi = layNhanPhamVi(post.privacy);
+
+                var mediaHtml = "";
+                if (post.isCodeSnippet) {
+                    mediaHtml += taoHtmlCodeMauLoi();
+                }
+                if (post.image) {
+                    mediaHtml += '<div class="post-image-container"><img src="' + post.image + '" alt="Ảnh minh họa"></div>';
+                }
+                if (post.videoUrl) {
+                    mediaHtml += taoHtmlVideo(post.videoUrl, post.id);
+                }
+
+                var filesHtml = "";
+                if (post.files && post.files.length > 0) {
+                    filesHtml += '<div class="files-attachment-list">';
+                    for (var f = 0; f < post.files.length; f++) {
+                        filesHtml += '<button type="button" class="doc-item-btn" onclick="moTaiLieu(\'' + post.id + '\', \'' + post.files[f] + '\')" title="Nhấn để mở và xem tài liệu">' +
+                            '<img src="img/fileicon.png" alt="Tài liệu" class="file-icon-img">' +
+                            '<span class="file-label">' + post.files[f] + '</span>' +
+                            '</button>';
+                    }
+                    filesHtml += '</div>';
+                }
+
+                // Danh sách bình luận và trả lời bình luận
+                var commentsHtml = "";
+                var dsBinhLuan = post.comments || [];
+                for (var c = 0; c < dsBinhLuan.length; c++) {
+                    var cmt = dsBinhLuan[c];
+                    var dsTraLoi = cmt.replies || [];
+                    var repliesHtml = "";
+
+                    if (dsTraLoi.length > 0) {
+                        repliesHtml += '<div class="reply-list">';
+                        for (var r = 0; r < dsTraLoi.length; r++) {
+                            repliesHtml += '<div class="reply-item">' +
+                                '<div class="comment-avatar"><img src="img/avatar.png" alt="Avatar" class="avatar-img"></div>' +
+                                '<div class="comment-bubble"><div class="comment-author">' + dsTraLoi[r].authorName + '</div><div class="comment-text">' + dsTraLoi[r].text + '</div></div>' +
+                                '</div>';
+                        }
+                        repliesHtml += '</div>';
+                    }
+
+                    var keyFormTraLoi = post.id + "_" + c;
+                    var hienFormTraLoi = trangThaiFormTraLoi[keyFormTraLoi] === true ? "flex" : "none";
+
+                    commentsHtml +=
+                        '<div style="margin-bottom: 12px;">' +
+                        '  <div class="comment-item" style="margin-bottom: 4px;">' +
+                        '    <div class="comment-avatar"><img src="img/avatar.png" alt="Avatar" class="avatar-img"></div>' +
+                        '    <div class="comment-bubble">' +
+                        '      <div class="comment-author">' + cmt.authorName + '</div>' +
+                        '      <div class="comment-text">' + cmt.text + '</div>' +
+                        '      <div class="comment-actions-row">' +
+                        '        <button type="button" class="reply-toggle-btn" onclick="batTatFormTraLoi(\'' + post.id + '\', ' + c + ')">Trả lời (' + dsTraLoi.length + ')</button>' +
+                        '      </div>' +
+                        '    </div>' +
+                        '  </div>' +
+                        repliesHtml +
+                        '  <form id="reply_form_' + keyFormTraLoi + '" class="reply-form" style="display: ' + hienFormTraLoi + ';" onsubmit="return themTraLoiBinhLuan(\'' + post.id + '\', ' + c + ');">' +
+                        '    <input type="text" id="reply_input_' + keyFormTraLoi + '" class="reply-input" placeholder="Viết câu trả lời...">' +
+                        '    <button type="submit" class="reply-submit-btn">Trả lời</button>' +
+                        '  </form>' +
+                        '</div>';
+                }
+
+                var hienThiBinhLuan = trangThaiBinhLuan[post.id] === true ? "block" : "none";
+                var daLuu = daLuuBaiViet(nguoiDung, post.id);
+                var classNutLuu = daLuu ? "reaction-item btn-save-post saved" : "reaction-item btn-save-post";
+                var chuNutLuu = daLuu ? "Đã lưu" : "Lưu";
+
+                htmlTong +=
+                    '<article class="post-card">' +
+                    '  <div class="post-header">' +
+                    '    <div class="post-author-box">' +
+                    '      <div class="user-avatar-circle">' +
+                    '        <img src="img/avatar.png" alt="Avatar" class="avatar-img">' +
+                    '      </div>' +
+                    '      <div>' +
+                    '        <div class="post-author-name">' + post.authorName +
+                    taoHtmlKetBan(post.authorUsername, nguoiDung, tatCaTaiKhoan) +
+                    '        </div>' +
+                    '        <div class="post-meta">' +
+                    '          <span>' + post.timeAgo + '</span>' +
+                    '          <img src="' + iconPhamVi + '" alt="' + tenIconPhamVi + '" class="meta-icon">' +
+                    '        </div>' +
+                    '        <div class="badge-row">' +
+                    '          <span class="badge-tag badge-topic">' + post.topic + '</span>' +
+                    '          <span class="badge-tag badge-scope">' + tenIconPhamVi + '</span>' +
+                    '        </div>' +
+                    '      </div>' +
+                    '    </div>' +
+                    '  </div>' +
+                    '  <div class="post-content">' + post.content + '</div>' +
+                    mediaHtml +
+                    filesHtml +
+                    '  <div class="post-reactions">' +
+                    '    <button type="button" class="reaction-item" onclick="xuLyTuongTac(\'' + post.id + '\', \'like\')" title="Thích">' +
+                    '      <img src="img/likeicon.png" alt="Like" class="reaction-icon"> <span>' + (post.likes || 0) + '</span>' +
+                    '    </button>' +
+                    '    <button type="button" class="reaction-item" onclick="xuLyTuongTac(\'' + post.id + '\', \'dislike\')" title="Không thích">' +
+                    '      <img src="img/dislikeicon.png" alt="Dislike" class="reaction-icon"> <span>' + (post.dislikes || 0) + '</span>' +
+                    '    </button>' +
+                    '    <button type="button" class="reaction-item comments-toggle-btn" onclick="batTatBinhLuan(\'' + post.id + '\')" title="Bình luận">' +
+                    '      <img src="img/cmmticon.png" alt="Bình luận" class="reaction-icon"> <span>' + dsBinhLuan.length + '</span>' +
+                    '    </button>' +
+                    '    <button type="button" class="' + classNutLuu + '" onclick="batTatLuuBaiViet(\'' + post.id + '\')">' +
+                    '      <span>' + chuNutLuu + '</span>' +
+                    '    </button>' +
+                    '    <button type="button" class="reaction-item btn-report-post" onclick="moModalBaoCao(\'' + post.id + '\')">Báo cáo</button>' +
+                    '  </div>' +
+                    '  <div id="comments_box_' + post.id + '" class="comments-section" style="display: ' + hienThiBinhLuan + ';">' +
+                    '    <div class="comment-list">' + commentsHtml + '</div>' +
+                    '    <form class="comment-form" onsubmit="return themBinhLuan(\'' + post.id + '\');">' +
+                    '      <input type="text" id="comment_input_' + post.id + '" class="comment-input" placeholder="Viết bình luận của bạn...">' +
+                    '      <button type="submit" class="comment-submit-btn">Gửi</button>' +
+                    '    </form>' +
+                    '  </div>' +
+                    '</article>';
+            }
+
+            feedContainer.innerHTML = htmlTong;
+        }
+
+        /* ==================================================================
+           PHẦN 3: XỬ LÝ TƯƠNG TÁC, TÀI LIỆU, BÁO CÁO VÀ KẾT BẠN
+           ================================================================== */
+        function xuLyTuongTac(postId, loai) {
+            var nguoiDung = layNguoiDungHienTai();
+            if (nguoiDung == null) {
+                alert("Vui lòng đăng nhập để Thích / Không thích bài viết!");
+                return;
+            }
+
+            var danhSach = layDanhSachBaiViet();
+            for (var i = 0; i < danhSach.length; i++) {
+                if (danhSach[i].id === postId) {
+                    if (loai === "like") {
+                        danhSach[i].likes = (danhSach[i].likes || 0) + 1;
+                    } else if (loai === "dislike") {
+                        danhSach[i].dislikes = (danhSach[i].dislikes || 0) + 1;
+                    }
+                    break;
+                }
+            }
+
+            luuDanhSachBaiViet(danhSach);
+            xuLyTimKiem();
+        }
+
+        function batTatBinhLuan(postId) {
+            var hopBinhLuan = document.getElementById("comments_box_" + postId);
+            if (hopBinhLuan != null) {
+                if (hopBinhLuan.style.display === "none") {
+                    hopBinhLuan.style.display = "block";
+                    trangThaiBinhLuan[postId] = true;
+                } else {
+                    hopBinhLuan.style.display = "none";
+                    trangThaiBinhLuan[postId] = false;
+                }
+            }
+        }
+
+        function themBinhLuan(postId) {
+            var nguoiDung = layNguoiDungHienTai();
+            if (nguoiDung == null) {
+                alert("Vui lòng đăng nhập để tham gia bình luận!");
+                return false;
+            }
+
+            var oNhap = document.getElementById("comment_input_" + postId);
+            var noiDung = oNhap.value.trim();
+            if (noiDung === "") {
+                alert("Vui lòng nhập nội dung bình luận!");
+                return false;
+            }
+
+            var tenNguoiBinhLuan = nguoiDung.fullName ? nguoiDung.fullName : nguoiDung.username;
+            var danhSach = layDanhSachBaiViet();
+            for (var i = 0; i < danhSach.length; i++) {
+                if (danhSach[i].id === postId) {
+                    if (!danhSach[i].comments) danhSach[i].comments = [];
+                    danhSach[i].comments.push({
+                        id: "cmt_" + Date.now(),
+                        authorUsername: nguoiDung.username,
+                        authorName: tenNguoiBinhLuan,
+                        text: noiDung,
+                        replies: []
+                    });
+                    break;
+                }
+            }
+
+            trangThaiBinhLuan[postId] = true;
+            luuDanhSachBaiViet(danhSach);
+            xuLyTimKiem();
+            return false;
+        }
+
+        function batTatFormTraLoi(postId, cmtIndex) {
+            var key = postId + "_" + cmtIndex;
+            var formEl = document.getElementById("reply_form_" + key);
+            if (formEl != null) {
+                if (formEl.style.display === "none") {
+                    formEl.style.display = "flex";
+                    trangThaiFormTraLoi[key] = true;
+                } else {
+                    formEl.style.display = "none";
+                    trangThaiFormTraLoi[key] = false;
+                }
+            }
+        }
+
+        function themTraLoiBinhLuan(postId, cmtIndex) {
+            var nguoiDung = layNguoiDungHienTai();
+            if (nguoiDung == null) {
+                alert("Vui lòng đăng nhập để trả lời bình luận!");
+                return false;
+            }
+
+            var key = postId + "_" + cmtIndex;
+            var oNhap = document.getElementById("reply_input_" + key);
+            var noiDung = oNhap.value.trim();
+            if (noiDung === "") {
+                alert("Vui lòng nhập nội dung trả lời!");
+                return false;
+            }
+
+            var danhSach = layDanhSachBaiViet();
+            for (var i = 0; i < danhSach.length; i++) {
+                if (danhSach[i].id === postId) {
+                    var cmt = danhSach[i].comments[cmtIndex];
+                    if (cmt) {
+                        if (!cmt.replies) cmt.replies = [];
+                        cmt.replies.push({
+                            id: "rep_" + Date.now(),
+                            authorUsername: nguoiDung.username,
+                            authorName: nguoiDung.fullName ? nguoiDung.fullName : nguoiDung.username,
+                            text: noiDung
+                        });
+                    }
+                    break;
+                }
+            }
+
+            trangThaiBinhLuan[postId] = true;
+            trangThaiFormTraLoi[key] = false;
+            luuDanhSachBaiViet(danhSach);
+            xuLyTimKiem();
+            return false;
+        }
+
+        /* Lưu / Bỏ lưu bài viết và tài liệu */
+        function batTatLuuBaiViet(postId) {
+            var nguoiDung = layNguoiDungHienTai();
+            if (nguoiDung == null) {
+                alert("Vui lòng đăng nhập để lưu bài viết và tài liệu!");
+                return;
+            }
+            if (!nguoiDung.savedPostIds) nguoiDung.savedPostIds = [];
+
+            var viTri = -1;
+            for (var i = 0; i < nguoiDung.savedPostIds.length; i++) {
+                if (nguoiDung.savedPostIds[i] === postId) {
+                    viTri = i;
+                    break;
+                }
+            }
+
+            if (viTri !== -1) {
+                nguoiDung.savedPostIds.splice(viTri, 1);
+            } else {
+                nguoiDung.savedPostIds.push(postId);
+            }
+
+            capNhatNguoiDungTrongDanhSach(nguoiDung);
+            xuLyTimKiem();
+        }
+
+        /* Mở xem tài liệu đính kèm */
+        function moTaiLieu(postId, tenFile) {
+            var danhSach = layDanhSachBaiViet();
+            var bai = null;
+            for (var i = 0; i < danhSach.length; i++) {
+                if (danhSach[i].id === postId) {
+                    bai = danhSach[i];
+                    break;
+                }
+            }
+            if (!bai) return;
+
+            var html = '<dl class="info-dl">';
+            html += '<dt>Tên tài liệu:</dt><dd><strong>' + tenFile + '</strong></dd>';
+            html += '<dt>Chủ đề:</dt><dd>' + bai.topic + '</dd>';
+            html += '<dt>Người chia sẻ:</dt><dd>' + bai.authorName + '</dd>';
+            html += '<dt>Mô tả bài viết:</dt><dd>' + bai.content + '</dd>';
+            if (bai.fileUrl && bai.fileUrl !== "") {
+                html += '<dt>Liên kết tài liệu gốc:</dt><dd><a href="' + bai.fileUrl + '" target="_blank">Mở tài liệu trong tab mới</a></dd>';
+            } else {
+                html += '<dt>Xem trước nội dung:</dt><dd>Tài liệu học tập được chia sẻ trên diễn đàn THE FORUM (' + tenFile + '). Bạn có thể lưu bài viết để xem lại trong Trang cá nhân.</dd>';
+            }
+            html += '</dl>';
+
+            document.getElementById("resourceModalBody").innerHTML = html;
+            document.getElementById("resourceModal").style.display = "flex";
+        }
+
+        function dongModalTaiLieu() {
+            document.getElementById("resourceModal").style.display = "none";
+        }
+
+        /* Gửi báo cáo nội dung không phù hợp */
+        function moModalBaoCao(postId) {
+            var nguoiDung = layNguoiDungHienTai();
+            if (nguoiDung == null) {
+                alert("Vui lòng đăng nhập để báo cáo nội dung!");
+                return;
+            }
+            document.getElementById("reportPostId").value = postId;
+            document.getElementById("reportNoteInput").value = "";
+            document.getElementById("reportModal").style.display = "flex";
+        }
+
+        function dongModalBaoCao() {
+            document.getElementById("reportModal").style.display = "none";
+        }
+
+        function guiBaoCaoViPham() {
+            var nguoiDung = layNguoiDungHienTai();
+            if (nguoiDung == null) return;
+
+            var postId = document.getElementById("reportPostId").value;
+            var lyDoChinh = document.getElementById("reportReasonSelect").value;
+            var ghiChu = document.getElementById("reportNoteInput").value.trim();
+            var lyDoDayDu = ghiChu !== "" ? (lyDoChinh + " - " + ghiChu) : lyDoChinh;
+
+            var danhSach = layDanhSachBaiViet();
+            var bai = null;
+            for (var i = 0; i < danhSach.length; i++) {
+                if (danhSach[i].id === postId) {
+                    bai = danhSach[i];
+                    break;
+                }
+            }
+            if (!bai) return;
+
+            var reports = layDanhSachBaoCao();
+            reports.unshift({
+                id: "rep_" + Date.now(),
+                postId: postId,
+                postPreview: bai.content,
+                authorUsername: bai.authorUsername,
+                reporterUsername: nguoiDung.username,
+                reason: lyDoDayDu,
+                priority: "high",
+                status: "pending",
+                timeAgo: "Vừa xong"
+            });
+            luuDanhSachBaoCao(reports);
+
+            dongModalBaoCao();
+            alert("Đã gửi báo cáo tới Người kiểm duyệt. Cảm ơn bạn đã đóng góp cho cộng đồng!");
+        }
+
+        /* Kết bạn trực tiếp từ thẻ bài viết */
+        function xuLyKetBanNhanh(targetUsername) {
+            var nguoiDung = layNguoiDungHienTai();
+            if (nguoiDung == null) {
+                alert("Vui lòng đăng nhập để kết bạn!");
+                return;
+            }
+
+            var users = layDanhSachTaiKhoan();
+            var myIdx = -1;
+            var targetIdx = -1;
+            for (var i = 0; i < users.length; i++) {
+                if (users[i].username === nguoiDung.username) myIdx = i;
+                if (users[i].username === targetUsername) targetIdx = i;
+            }
+            if (myIdx === -1 || targetIdx === -1) return;
+
+            // Nếu đối phương đã gửi lời mời cho mình -> chấp nhận kết bạn
+            var reqIdx = -1;
+            for (var r = 0; r < users[myIdx].friendRequests.length; r++) {
+                if (users[myIdx].friendRequests[r] === targetUsername) {
+                    reqIdx = r;
+                    break;
+                }
+            }
+
+            if (reqIdx !== -1) {
+                users[myIdx].friendRequests.splice(reqIdx, 1);
+                users[myIdx].friends.push(targetUsername);
+                users[targetIdx].friends.push(nguoiDung.username);
+                luuDanhSachTaiKhoan(users);
+                localStorage.setItem(STORAGE_KEY_CURRENT_USER, JSON.stringify(users[myIdx]));
+                alert("Hai bạn đã trở thành bạn bè!");
+            } else {
+                users[targetIdx].friendRequests.push(nguoiDung.username);
+                luuDanhSachTaiKhoan(users);
+                alert("Đã gửi lời mời kết bạn tới " + users[targetIdx].fullName + "!");
+            }
+
+            xuLyTimKiem();
+        }
+
+        /* ==================================================================
+           PHẦN 4: TÌM KIẾM, FOOTER VÀ ĐĂNG XUẤT
+           ================================================================== */
+        function xuLyTimKiem() {
+            var tuKhoa = document.getElementById("searchInput").value.trim();
+            hienThiDanhSachBaiViet(tuKhoa);
+        }
+
+        function hienThiThongTinFooter(loai) {
+            if (loai === "lienhe") {
+                alert("Liên hệ Ban quản trị THE FORUM: theforum@hnue.edu.vn");
+            } else if (loai === "chinhsach") {
+                alert("Chính sách diễn đàn: Tôn trọng bản quyền tài liệu và giao tiếp văn minh.");
+            } else {
+                alert("Hỗ trợ: Đăng nhập bằng luyen/123 (Thành viên) hoặc mod/123 (Kiểm duyệt).");
+            }
+        }
+
+        function dangXuat() {
+            xoaNguoiDungHienTai();
+            capNhatTrangThaiNguoiDung();
+            xuLyTimKiem();
+        }
+
+        window.onload = function () {
+            khoiTaoDuLieuMau();
+            capNhatTrangThaiNguoiDung();
+            hienThiDanhSachBaiViet("");
+        };
+    </script>
+</body>
+
+</html>
